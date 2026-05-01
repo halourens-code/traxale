@@ -1,8 +1,4 @@
-The updated application code includes the integration with `localStorage` for all modules (Executives, Offices, Regions, and Enquiries), ensuring that any changes made during a session persist between logins.
 
-Here is the full application code with the requested updates:
-
-```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -14,6 +10,7 @@ Here is the full application code with the requested updates:
 </head>
 <body class="bg-gray-50 font-sans antialiased text-gray-900">
 
+    <!-- Global Application Authentication Locker -->
     <div id="login-screen" class="fixed inset-0 bg-gray-900/95 z-50 flex items-center justify-center p-4">
         <div class="bg-white max-w-md w-full p-8 rounded-3xl shadow-2xl border border-gray-100 text-center">
             <div class="w-16 h-16 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center text-2xl mx-auto mb-6">
@@ -34,12 +31,13 @@ Here is the full application code with the requested updates:
                 <div id="exec-login-group" class="hidden">
                     <label class="text-2xs uppercase font-bold tracking-wider text-gray-400">Your Executive Account</label>
                     <select id="login-exec-dropdown" class="w-full mt-1 px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-                        </select>
+                        <!-- Populated by JS -->
+                    </select>
                 </div>
 
                 <div>
                     <label id="pass-label" class="text-2xs uppercase font-bold tracking-wider text-gray-400">Manager Password</label>
-                    <input type="password" id="login-password-input" placeholder="Enter password..." class="w-full mt-1 px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-gray-800 focus:bg-white transition-all">
+                    <input type="password" id="login-password-input" placeholder="Enter password..." class="w-full mt-1 px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-gray-800">
                 </div>
 
                 <button onclick="authenticateUser()" class="w-full bg-gray-900 hover:bg-gray-800 text-white font-medium py-3 rounded-xl transition-all shadow mt-6">
@@ -49,30 +47,35 @@ Here is the full application code with the requested updates:
         </div>
     </div>
 
+    <!-- Main Dashboard Application Container -->
     <div class="max-w-7xl mx-auto px-4 py-8">
         
         <header class="flex justify-between items-center mb-8 bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
             <div>
                 <h1 class="text-3xl font-bold text-gray-800">Enterprise Sales Tracker</h1>
-                <p class="text-gray-500 text-sm mt-1">Multi-region performance, office tracking, and data exports.</p>
+                <p class="text-gray-500 text-sm mt-1">Operational Performance & CRM</p>
             </div>
             <div class="flex items-center gap-4">
                 <div class="flex items-center gap-2 border border-gray-200 px-3 py-2 rounded-xl text-xs bg-gray-50">
                     <span class="font-bold text-gray-400 uppercase">Active Role:</span>
                     <span id="display-active-role" class="font-semibold text-blue-600">Manager</span>
-                    <button onclick="logout()" class="text-red-500 hover:text-red-700 ml-3 border-l pl-3 border-gray-200 font-bold" title="Sign out">
+                    <button onclick="logout()" class="text-red-500 hover:text-red-700 ml-3 border-l pl-3 border-gray-200 font-bold">
                         <i class="fa-solid fa-right-from-bracket"></i>
                     </button>
                 </div>
-                <button onclick="openAdminModal()" class="bg-gray-900 hover:bg-gray-800 text-white px-4 py-2.5 rounded-xl font-medium shadow transition-all flex items-center gap-2 text-xs">
+                
+                <!-- This button is HIDDEN for Executives -->
+                <button id="admin-settings-btn" onclick="openAdminModal()" class="bg-gray-900 hover:bg-gray-800 text-white px-4 py-2.5 rounded-xl font-medium shadow transition-all flex items-center gap-2 text-xs">
                     <i class="fa-solid fa-lock"></i> Settings
                 </button>
+
                 <button onclick="openModal()" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-xl font-medium shadow-md transition-all flex items-center gap-2">
                     <i class="fa-solid fa-plus"></i> New Enquiry
                 </button>
             </div>
         </header>
 
+        <!-- KPI Cards -->
         <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
             <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
                 <p class="text-sm text-gray-400 uppercase font-semibold tracking-wider">Total Enquiries</p>
@@ -92,75 +95,33 @@ Here is the full application code with the requested updates:
             </div>
         </div>
 
+        <!-- Filter & Search Container -->
         <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden mb-8">
             <div class="p-6 border-b border-gray-100 flex flex-wrap justify-between items-center gap-4">
                 <h2 class="text-lg font-semibold text-gray-700">Enquiries Database</h2>
                 <div class="flex flex-wrap gap-3 items-center">
-                    <input type="text" id="search" placeholder="Search customer or contact..." oninput="renderTable()" class="border border-gray-200 px-4 py-2 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 w-52">
-                    
-                    <div class="flex items-center gap-2 border border-gray-200 px-3 py-2 rounded-xl text-sm text-gray-600 bg-gray-50">
-                        <label class="text-2xs font-bold text-gray-400 uppercase">From:</label>
-                        <input type="date" id="filter-date-start" onchange="renderTable()" class="text-xs bg-transparent focus:outline-none">
-                    </div>
-                    <div class="flex items-center gap-2 border border-gray-200 px-3 py-2 rounded-xl text-sm text-gray-600 bg-gray-50">
-                        <label class="text-2xs font-bold text-gray-400 uppercase">To:</label>
-                        <input type="date" id="filter-date-end" onchange="renderTable()" class="text-xs bg-transparent focus:outline-none">
-                    </div>
-
+                    <input type="text" id="search" placeholder="Search..." oninput="renderTable()" class="border border-gray-200 px-4 py-2 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 w-52 outline-none">
                     <select id="filter-status" onchange="renderTable()" class="border border-gray-200 px-3 py-2 rounded-xl text-sm text-gray-600">
                         <option value="all">All Statuses</option>
                         <option value="Active">Active</option>
                         <option value="Sale Converted">Sale Converted</option>
                         <option value="Sale Declined">Sale Declined</option>
-                        <option value="Uncontactable">Uncontactable</option>
-                        <option value="Action Due">⚠️ Action Due / Reached</option>
                     </select>
-
-                    <select id="filter-market-sector" onchange="renderTable()" class="border border-gray-200 px-3 py-2 rounded-xl text-sm text-gray-600">
-                        <option value="all">All Market Sectors</option>
-                        <option value="Passenger">Passenger</option>
-                        <option value="Commercial">Commercial</option>
-                        <option value="Industrial">Industrial</option>
-                        <option value="Heavy Plant">Heavy Plant</option>
-                        <option value="Agriculture">Agriculture</option>
-                        <option value="Marine">Marine</option>
-                    </select>
-
-                    <select id="filter-market-definition" onchange="renderTable()" class="border border-gray-200 px-3 py-2 rounded-xl text-sm text-gray-600">
-                        <option value="all">All Market Definitions</option>
-                        <option value="Private">Private</option>
-                        <option value="Automotive Independent">Automotive Independent</option>
-                        <option value="Automotive Dealer">Automotive Dealer</option>
-                        <option value="Auto Electrician">Auto Electrician</option>
-                        <option value="Diesel Fuel Injection">Diesel Fuel Injection</option>
-                        <option value="Turbo Repairer">Turbo Repairer</option>
-                        <option value="parts Reseller">parts Reseller</option>
-                    </select>
-
                     <select id="filter-region" onchange="updateOfficeOptions(); renderTable()" class="border border-gray-200 px-3 py-2 rounded-xl text-sm text-gray-600">
                         <option value="all">All Regions</option>
-                    </select>
-
-                    <select id="filter-office" onchange="renderTable()" class="border border-gray-200 px-3 py-2 rounded-xl text-sm text-gray-600">
-                        <option value="all">All Offices</option>
-                    </select>
-
-                    <select id="filter-executive" onchange="renderTable()" class="border border-gray-200 px-3 py-2 rounded-xl text-sm text-gray-600">
-                        <option value="all">All Executives</option>
                     </select>
                 </div>
             </div>
 
             <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse">
-                    <thead class="bg-gray-50 text-xs text-gray-500 uppercase tracking-wider">
+                    <thead class="bg-gray-50 text-xs text-gray-500 uppercase">
                         <tr>
-                            <th class="px-6 py-4">Customer & Contact</th>
-                            <th class="px-6 py-4">Date / Source</th>
-                            <th class="px-6 py-4">Location Matrix</th>
-                            <th class="px-6 py-4">Product Category</th>
-                            <th class="px-6 py-4">Market Classifications</th>
-                            <th class="px-6 py-4">Status & Repeats</th>
+                            <th class="px-6 py-4">Customer</th>
+                            <th class="px-6 py-4">Date/Exec</th>
+                            <th class="px-6 py-4">Office</th>
+                            <th class="px-6 py-4">Category</th>
+                            <th class="px-6 py-4">Status</th>
                             <th class="px-6 py-4 text-right">Actions</th>
                         </tr>
                     </thead>
@@ -169,1140 +130,276 @@ Here is the full application code with the requested updates:
             </div>
         </div>
 
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-8">
-            <h3 class="text-lg font-semibold text-gray-700 mb-4">Action Audit Log (Admin View)</h3>
-            <div class="overflow-y-auto max-h-60 border border-gray-100 rounded-xl p-4 bg-gray-50 text-xs text-gray-600 space-y-1" id="audit-log-area">
-                </div>
-        </div>
-        
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-8">
-            <h3 class="text-lg font-semibold text-gray-700 mb-6">Advanced Enterprise Reports</h3>
-            <div class="grid grid-cols-1 md:grid-cols-5 gap-4 items-end mb-6">
-                <div>
-                    <label class="block text-xs font-medium text-gray-500 uppercase mb-1">Timeframe</label>
-                    <select id="report-type" class="w-full border border-gray-200 rounded-xl px-4 py-2 text-sm text-gray-600">
-                        <option value="daily">Daily Summary</option>
-                        <option value="monthly">Monthly Summary</option>
-                        <option value="custom">Custom Date Range</option>
-                    </select>
-                </div>
-                <div>
-                    <label class="block text-xs font-medium text-gray-500 uppercase mb-1">Start Date</label>
-                    <input type="date" id="report-start" class="w-full border border-gray-200 rounded-xl px-4 py-2 text-sm text-gray-600">
-                </div>
-                <div>
-                    <label class="block text-xs font-medium text-gray-500 uppercase mb-1">End Date</label>
-                    <input type="date" id="report-end" class="w-full border border-gray-200 rounded-xl px-4 py-2 text-sm text-gray-600">
-                </div>
-                <div>
-                    <label class="block text-xs font-medium text-gray-500 uppercase mb-1">Office/Executive Focus</label>
-                    <select id="report-scope-office" class="w-full border border-gray-200 rounded-xl px-4 py-2 text-sm text-gray-600">
-                        <option value="all">Enterprise System Total</option>
-                    </select>
-                </div>
-                <div class="flex gap-2">
-                    <button onclick="generateReport()" class="flex-1 bg-gray-900 hover:bg-gray-800 text-white font-medium py-2 px-4 rounded-xl shadow transition-all">
-                        Generate
-                    </button>
-                    <button onclick="exportToCsv()" class="bg-green-600 hover:bg-green-700 text-white font-medium py-2 px-4 rounded-xl shadow transition-all" title="Export to CSV">
-                        <i class="fa-solid fa-file-excel"></i> Export
-                    </button>
-                </div>
+        <!-- Audit Log Section - HIDDEN for Executives -->
+        <div id="audit-log-section" class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-8">
+            <h3 class="text-lg font-semibold text-gray-700 mb-4">Activity Audit Log (Admin Only)</h3>
+            <div class="overflow-y-auto max-h-40 border border-gray-100 rounded-xl p-4 bg-gray-50 text-xs text-gray-600 space-y-2" id="audit-log-area">
+                <!-- Log entries here -->
             </div>
-            
-            <div id="report-results" class="mt-6 hidden bg-gray-50 p-6 rounded-xl border border-gray-100 space-y-6"></div>
         </div>
     </div>
 
-    <div id="enquiry-modal" class="fixed inset-0 bg-gray-900/60 backdrop-blur-sm hidden items-center justify-center z-40">
+    <!-- Admin Configuration Modal -->
+    <div id="admin-modal" class="fixed inset-0 bg-gray-900/60 backdrop-blur-sm hidden items-center justify-center z-40">
         <div class="bg-white rounded-3xl p-8 max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl m-4 border border-gray-200">
             <div class="flex justify-between items-center mb-6">
-                <h3 class="text-xl font-bold text-gray-800" id="modal-title">Create Enquiry</h3>
-                <button onclick="closeModal()" class="text-gray-400 hover:text-gray-600 text-xl"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-            <form id="enquiry-form" onsubmit="saveEnquiry(event)" class="space-y-4">
-                <input type="hidden" id="enquiry-id">
-                
-                <div>
-                    <label class="text-xs font-semibold uppercase tracking-wider text-gray-500">Customer Name</label>
-                    <input type="text" id="cname" required class="w-full mt-1 px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all">
-                </div>
-
-                <div class="grid grid-cols-2 gap-4">
-                    <div>
-                        <label class="text-xs font-semibold uppercase tracking-wider text-gray-500">Contact Number</label>
-                        <input type="text" id="phone" required class="w-full mt-1 px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all">
-                    </div>
-                    <div>
-                        <label class="text-xs font-semibold uppercase tracking-wider text-gray-500">Email Address</label>
-                        <input type="email" id="email" required class="w-full mt-1 px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all">
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-3 gap-2">
-                    <div>
-                        <label class="text-xs font-semibold uppercase tracking-wider text-gray-500">Region</label>
-                        <select id="modal-region" onchange="updateModalOfficeOptions()" class="w-full mt-1 px-2 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500">
-                            </select>
-                    </div>
-                    <div>
-                        <label class="text-xs font-semibold uppercase tracking-wider text-gray-500">Office</label>
-                        <select id="modal-office" class="w-full mt-1 px-2 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500">
-                            </select>
-                    </div>
-                    <div>
-                        <label class="text-xs font-semibold uppercase tracking-wider text-gray-500">Executive</label>
-                        <select id="modal-executive" class="w-full mt-1 px-2 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500">
-                            </select>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-2 gap-4">
-                    <div>
-                        <label class="text-xs font-semibold uppercase tracking-wider text-gray-500">Product Category</label>
-                        <select id="product-category" class="w-full mt-1 px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white">
-                            <option>Turbochargers</option>
-                            <option>Diesel Injection</option>
-                            <option>Starters</option>
-                            <option>Alternators</option>
-                            <option>Workshop Consumables</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="text-xs font-semibold uppercase tracking-wider text-gray-500">Status</label>
-                        <select id="status" class="w-full mt-1 px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white">
-                            <option value="Active">Active</option>
-                            <option value="Sale Converted">Sale Converted</option>
-                            <option value="Sale Declined">Sale Declined</option>
-                            <option value="Uncontactable">Uncontactable</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-2 gap-4">
-                    <div>
-                        <label class="text-xs font-semibold uppercase tracking-wider text-gray-500">Market Sector</label>
-                        <select id="modal-market-sector" class="w-full mt-1 px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-                            <option>Passenger</option>
-                            <option>Commercial</option>
-                            <option>Industrial</option>
-                            <option>Heavy Plant</option>
-                            <option>Agriculture</option>
-                            <option>Marine</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="text-xs font-semibold uppercase tracking-wider text-gray-500">Market Definition</label>
-                        <select id="modal-market-definition" class="w-full mt-1 px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-                            <option>Private</option>
-                            <option>Automotive Independent</option>
-                            <option>Automotive Dealer</option>
-                            <option>Auto Electrician</option>
-                            <option>Diesel Fuel Injection</option>
-                            <option>Turbo Repairer</option>
-                            <option>parts Reseller</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div>
-                    <label class="text-xs font-semibold uppercase tracking-wider text-gray-500">Enquiry Details</label>
-                    <textarea id="details" required rows="3" class="w-full mt-1 px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all"></textarea>
-                </div>
-
-                <div>
-                    <label class="text-xs font-semibold uppercase tracking-wider text-gray-500">Follow-up Communication Log</label>
-                    <textarea id="progress-notes" rows="2" class="w-full mt-1 px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all"></textarea>
-                </div>
-
-                <div class="grid grid-cols-2 gap-4">
-                    <div>
-                        <label class="text-xs font-semibold uppercase tracking-wider text-gray-500">Next Action Date</label>
-                        <input type="datetime-local" id="reminder-time" class="w-full mt-1 px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white">
-                    </div>
-                    <div class="flex items-center gap-3 mt-7">
-                        <input type="checkbox" id="is-repeat" class="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500">
-                        <span class="text-sm text-gray-600">Is Repeat Customer</span>
-                    </div>
-                </div>
-
-                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-3 rounded-xl transition-all shadow mt-6">
-                    Save Record
-                </button>
-            </form>
-        </div>
-    </div>
-
-    <div id="admin-modal" class="fixed inset-0 bg-gray-900/60 backdrop-blur-sm hidden items-center justify-center z-40">
-        <div class="bg-white rounded-3xl p-8 max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl m-4 border border-gray-200">
-            <div class="flex justify-between items-center mb-6 border-b border-gray-100 pb-4">
-                <h3 class="text-xl font-bold text-gray-800"><i class="fa-solid fa-lock text-gray-400 mr-2"></i> Admin Configuration Panel</h3>
+                <h3 class="text-xl font-bold text-gray-800">System Configuration</h3>
                 <button onclick="closeAdminModal()" class="text-gray-400 hover:text-gray-600 text-xl"><i class="fa-solid fa-xmark"></i></button>
             </div>
 
-            <div id="admin-login-area" class="space-y-4">
-                <p class="text-xs text-gray-500 uppercase">Manager Password Required</p>
-                <input type="password" id="admin-password" placeholder="Enter password (default: admin123)" class="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-gray-800 focus:outline-none">
-                <button onclick="verifyAdminPass()" class="w-full bg-gray-900 hover:bg-gray-800 text-white py-3 rounded-xl font-medium shadow transition">Unlock Settings</button>
-            </div>
-
-            <div id="admin-dashboard-area" class="hidden space-y-6">
-                <div class="p-4 bg-gray-50 rounded-2xl border border-gray-100">
-                    <h4 class="font-bold text-gray-800 mb-3">Initialize Regions & Offices</h4>
-                    <div class="grid grid-cols-2 gap-3 mb-2">
-                        <input type="text" id="new-region-name" placeholder="Region Name" class="px-3 py-2 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
-                        <input type="text" id="new-office-name" placeholder="Branch Office Name" class="px-3 py-2 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+            <div id="admin-dashboard-area" class="space-y-6">
+                <!-- NEW: Admin Password Change Section -->
+                <div class="p-4 bg-blue-50 rounded-2xl border border-blue-100">
+                    <h4 class="font-bold text-blue-900 mb-3 text-sm"><i class="fa-solid fa-key mr-2"></i>Change Admin Password</h4>
+                    <div class="flex gap-2">
+                        <input type="password" id="new-admin-pass" placeholder="New Admin Password" class="flex-1 px-3 py-2 border rounded-xl text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                        <button onclick="updateAdminPassword()" class="bg-blue-600 text-white text-xs px-4 py-2 rounded-xl shadow font-bold">Update</button>
                     </div>
-                    <button onclick="addRegionAndOffice()" class="bg-blue-600 text-white text-xs px-4 py-2 rounded-xl shadow mb-4">Add Region/Office</button>
-                    
-                    <h5 class="text-2xs uppercase font-bold text-gray-400 mb-2">Active Regions & Offices</h5>
-                    <div id="admin-region-list" class="space-y-2 max-h-40 overflow-y-auto text-xs text-gray-700"></div>
                 </div>
 
                 <div class="p-4 bg-gray-50 rounded-2xl border border-gray-100">
-                    <h4 class="font-bold text-gray-800 mb-3">Create Executive Profile</h4>
-                    <div class="grid grid-cols-2 gap-3 mb-2">
-                        <input type="text" id="new-exec-name" placeholder="Executive Full Name" class="px-3 py-2 border rounded-xl text-sm bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
-                        <input type="password" id="new-exec-pass" placeholder="Unique Password" class="px-3 py-2 border rounded-xl text-sm bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                    <h4 class="font-bold text-gray-800 mb-3 text-sm">Add Regional Office</h4>
+                    <div class="grid grid-cols-1 gap-3 mb-2">
+                        <input type="text" id="new-region-name" placeholder="Region Name" class="px-3 py-2 border rounded-xl text-sm outline-none">
+                        <input type="text" id="new-office-name" placeholder="Office Name" class="px-3 py-2 border rounded-xl text-sm outline-none">
                     </div>
-                    <div class="grid grid-cols-2 gap-3 mb-3">
-                        <select id="exec-region-assign" onchange="updateAdminOfficeModalOptions()" class="px-3 py-2 border rounded-xl text-sm bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
-                            <option value="">Select Region</option>
-                        </select>
-                        <select id="exec-office-assign" class="px-3 py-2 border rounded-xl text-sm bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
-                            <option value="">Select Office</option>
-                        </select>
-                    </div>
-                    <button onclick="addExecutiveProfile()" class="bg-blue-600 text-white text-xs px-4 py-2 rounded-xl shadow">Create Executive Profile</button>
-                </div>
-
-                <div class="p-4 bg-gray-50 rounded-2xl border border-gray-100">
-                    <h4 class="font-bold text-gray-800 mb-3">Manage Executive Credentials</h4>
-                    <div class="space-y-3 max-h-60 overflow-y-auto" id="admin-exec-list"></div>
+                    <button onclick="addRegionAndOffice()" class="w-full bg-gray-800 text-white text-xs py-2 rounded-xl">Add Branch</button>
                 </div>
             </div>
         </div>
     </div>
 
-    <div id="edit-exec-modal" class="fixed inset-0 bg-gray-900/60 backdrop-blur-sm hidden items-center justify-center z-50">
-        <div class="bg-white rounded-3xl p-8 max-w-md w-full shadow-2xl m-4 border border-gray-200">
-            <div class="flex justify-between items-center mb-6">
-                <h3 class="text-xl font-bold text-gray-800">Update Executive Profile</h3>
-                <button onclick="closeEditExecModal()" class="text-gray-400 hover:text-gray-600 text-xl"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-            <form id="edit-exec-form" onsubmit="saveExecutiveUpdate(event)" class="space-y-4">
-                <input type="hidden" id="edit-exec-index">
-                
-                <div>
-                    <label class="text-xs font-semibold uppercase tracking-wider text-gray-500">Executive Name</label>
-                    <input type="text" id="edit-exec-name" required class="w-full mt-1 px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white">
-                </div>
-
-                <div>
-                    <label class="text-xs font-semibold uppercase tracking-wider text-gray-500">Authentication Key (Password)</label>
-                    <input type="text" id="edit-exec-pass" required class="w-full mt-1 px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white">
-                </div>
-
+    <!-- Enquiry Entry Modal -->
+    <div id="enquiry-modal" class="fixed inset-0 bg-gray-900/60 backdrop-blur-sm hidden items-center justify-center z-40">
+        <div class="bg-white rounded-3xl p-8 max-w-lg w-full shadow-2xl m-4 border border-gray-200">
+            <h3 class="text-xl font-bold text-gray-800 mb-6" id="modal-title">Enquiry Details</h3>
+            <form id="enquiry-form" onsubmit="saveEnquiry(event)" class="space-y-4">
+                <input type="hidden" id="enquiry-id">
+                <input type="text" id="cname" placeholder="Customer Name" required class="w-full px-4 py-2.5 bg-gray-50 border rounded-xl text-sm outline-none">
                 <div class="grid grid-cols-2 gap-4">
-                    <div>
-                        <label class="text-xs font-semibold uppercase tracking-wider text-gray-500">Region</label>
-                        <select id="edit-exec-region" onchange="updateEditExecOfficeOptions()" class="w-full mt-1 px-2 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500">
-                            </select>
-                    </div>
-                    <div>
-                        <label class="text-xs font-semibold uppercase tracking-wider text-gray-500">Office</label>
-                        <select id="edit-exec-office" class="w-full mt-1 px-2 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500">
-                            </select>
-                    </div>
+                    <input type="text" id="phone" placeholder="Phone" required class="px-4 py-2.5 bg-gray-50 border rounded-xl text-sm outline-none">
+                    <input type="email" id="email" placeholder="Email" required class="px-4 py-2.5 bg-gray-50 border rounded-xl text-sm outline-none">
                 </div>
-
-                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-3 rounded-xl transition-all shadow mt-6">
-                    Update Profile
-                </button>
+                <div class="grid grid-cols-2 gap-4">
+                    <select id="modal-region" class="px-4 py-2.5 bg-gray-50 border rounded-xl text-sm outline-none"></select>
+                    <select id="product-category" class="px-4 py-2.5 bg-gray-50 border rounded-xl text-sm outline-none">
+                        <option>Turbochargers</option>
+                        <option>Diesel Injection</option>
+                        <option>General Components</option>
+                    </select>
+                </div>
+                <textarea id="details" placeholder="Notes/Request..." required class="w-full px-4 py-2.5 bg-gray-50 border rounded-xl text-sm outline-none"></textarea>
+                <select id="status" class="w-full px-4 py-2.5 bg-gray-50 border rounded-xl text-sm outline-none">
+                    <option value="Active">Active</option>
+                    <option value="Sale Converted">Sale Converted</option>
+                    <option value="Sale Declined">Sale Declined</option>
+                </select>
+                <button type="submit" class="w-full bg-blue-600 text-white font-bold py-3 rounded-xl shadow-lg hover:bg-blue-700 transition-all">Save Record</button>
+                <button type="button" onclick="closeModal()" class="w-full text-gray-400 text-sm mt-2">Cancel</button>
             </form>
         </div>
     </div>
 
     <script>
-        // System Data Configurations loaded from localStorage if available
-        let regionOfficeMap = JSON.parse(localStorage.getItem('savedRegionOfficeMap')) || {
-            "Gauteng": ["Randburg", "Pretoria"],
-            "Western Cape": ["Montague Gardens"],
-            "KwaZulu-Natal": ["Pinetown"]
-        };
-        
-        let salesExecutives = JSON.parse(localStorage.getItem('savedSalesExecutives')) || [
-            { name: "John Doe", pass: "exec123", region: "Gauteng", office: "Randburg" },
-            { name: "Jane Smith", pass: "exec456", region: "Western Cape", office: "Montague Gardens" },
-            { name: "Mark Taylor", pass: "exec789", region: "KwaZulu-Natal", office: "Pinetown" }
+        // State Persistence
+        let adminPassword = localStorage.getItem('appAdminPassword') || "admin123";
+        let regionOfficeMap = JSON.parse(localStorage.getItem('savedRegions')) || {"Gauteng": ["Main Office"], "Cape": ["Coastal Branch"]};
+        let salesExecutives = [
+            { name: "John Executive", pass: "exec1", region: "Gauteng" },
+            { name: "Sarah Sales", pass: "exec2", region: "Cape" }
         ];
-
-        let enquiries = JSON.parse(localStorage.getItem('enterpriseSalesData')) || [
-            {
-                id: 1,
-                name: 'Johannes Botha',
-                contactNumber: '082 345 6789',
-                email: 'johannes@example.com',
-                region: 'Gauteng',
-                office: 'Randburg',
-                executive: 'John Doe',
-                productCategory: 'Turbochargers',
-                marketSector: 'Commercial',
-                marketDefinition: 'Diesel Fuel Injection',
-                details: 'Inquired about core replacement for Toyota Hilux.',
-                status: 'Sale Converted',
-                notes: 'Part ordered and fitted successfully.',
-                reminder: new Date(Date.now() - 3600000).toISOString().slice(0, 16),
-                isRepeat: true,
-                created_at: '2026-04-20T10:30:00'
-            }
-        ];
-
-        let auditLogs = JSON.parse(localStorage.getItem('enterpriseAuditLogs')) || [
-            { timestamp: new Date().toISOString(), user: "System initialization", action: "Data system started" }
-        ];
-
-        let activeUserRole = "Manager";
-        let authenticatedUserObj = null;
+        let enquiries = JSON.parse(localStorage.getItem('savedEnquiries')) || [];
+        let auditLogs = JSON.parse(localStorage.getItem('savedLogs')) || [];
+        let currentUser = null;
 
         document.addEventListener('DOMContentLoaded', () => {
             initializeSelectors();
-            toggleLoginInputs();
             renderTable();
-            updateDashboardMetrics();
             renderAuditLogs();
-            
-            document.getElementById('report-start').value = new Date().toISOString().slice(0, 10);
-            document.getElementById('report-end').value = new Date().toISOString().slice(0, 10);
         });
 
-        function saveToStorage() {
-            localStorage.setItem('savedRegionOfficeMap', JSON.stringify(regionOfficeMap));
-            localStorage.setItem('savedSalesExecutives', JSON.stringify(salesExecutives));
-            localStorage.setItem('enterpriseSalesData', JSON.stringify(enquiries));
-            localStorage.setItem('enterpriseAuditLogs', JSON.stringify(auditLogs));
+        function save() {
+            localStorage.setItem('savedEnquiries', JSON.stringify(enquiries));
+            localStorage.setItem('savedLogs', JSON.stringify(auditLogs));
+            localStorage.setItem('savedRegions', JSON.stringify(regionOfficeMap));
+            localStorage.setItem('appAdminPassword', adminPassword);
         }
 
-        function addAuditLog(actionDescription) {
-            const userAction = authenticatedUserObj ? (authenticatedUserObj.name || authenticatedUserObj.role) : "Manager";
-            auditLogs.unshift({
-                timestamp: new Date().toISOString(),
-                user: userAction,
-                action: actionDescription
-            });
-            saveToStorage();
+        function logAction(action) {
+            const entry = {
+                ts: new Date().toLocaleTimeString(),
+                user: currentUser ? currentUser.name : "Admin",
+                action: action
+            };
+            auditLogs.unshift(entry);
             renderAuditLogs();
+            save();
         }
 
         function renderAuditLogs() {
-            const container = document.getElementById('audit-log-area');
-            container.innerHTML = '';
-            if (auditLogs.length === 0) {
-                container.innerHTML = '<p class="text-gray-400 text-center">No actions logged yet.</p>';
+            const area = document.getElementById('audit-log-area');
+            area.innerHTML = auditLogs.map(l => `<div>[${l.ts}] <b>${l.user}</b>: ${l.action}</div>`).join('');
+        }
+
+        function toggleLoginInputs() {
+            const role = document.getElementById('login-role-selector').value;
+            document.getElementById('exec-login-group').classList.toggle('hidden', role !== 'Executive');
+            document.getElementById('pass-label').innerText = role === 'Executive' ? "Executive Key" : "Manager Password";
+            
+            const dropdown = document.getElementById('login-exec-dropdown');
+            dropdown.innerHTML = salesExecutives.map(e => `<option value="${e.name}">${e.name}</option>`).join('');
+        }
+
+        function authenticateUser() {
+            const role = document.getElementById('login-role-selector').value;
+            const pass = document.getElementById('login-password-input').value;
+
+            if (role === 'Manager') {
+                if (pass === adminPassword) {
+                    currentUser = { role: 'Manager', name: 'Administrator' };
+                    loginSuccess();
+                } else { alert("Access Denied"); }
+            } else {
+                const name = document.getElementById('login-exec-dropdown').value;
+                const exec = salesExecutives.find(e => e.name === name && e.pass === pass);
+                if (exec) {
+                    currentUser = { ...exec, role: 'Executive' };
+                    loginSuccess();
+                } else { alert("Invalid Executive Key"); }
+            }
+        }
+
+        function loginSuccess() {
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('display-active-role').innerText = currentUser.name;
+            
+            // Logic for hiding Settings and Log for Sales Executives
+            const isAdmin = currentUser.role === 'Manager';
+            document.getElementById('admin-settings-btn').style.display = isAdmin ? 'flex' : 'none';
+            document.getElementById('audit-log-section').style.display = isAdmin ? 'block' : 'none';
+            
+            logAction("Logged in to system");
+            renderTable();
+        }
+
+        function logout() {
+            location.reload();
+        }
+
+        function updateAdminPassword() {
+            const newPass = document.getElementById('new-admin-pass').value;
+            if (newPass.length < 4) {
+                alert("Password too weak.");
                 return;
             }
-            auditLogs.slice(0, 20).forEach(log => {
-                const div = document.createElement('div');
-                div.className = "border-b border-gray-100 py-1 flex justify-between";
-                div.innerHTML = `
-                    <span class="text-gray-500">[${new Date(log.timestamp).toLocaleTimeString()}] <strong>${log.user}</strong>:</span>
-                    <span class="text-gray-700">${log.action}</span>
-                `;
-                container.appendChild(div);
-            });
+            adminPassword = newPass;
+            save();
+            logAction("Admin password updated successfully");
+            alert("Password updated!");
+            document.getElementById('new-admin-pass').value = '';
         }
 
         function initializeSelectors() {
             const regFilter = document.getElementById('filter-region');
-            regFilter.innerHTML = '<option value="all">All Regions</option>';
-            Object.keys(regionOfficeMap).forEach(reg => {
-                const opt = document.createElement('option');
-                opt.value = reg;
-                opt.innerText = reg;
-                regFilter.appendChild(opt);
-            });
-
-            const execFilter = document.getElementById('filter-executive');
-            execFilter.innerHTML = '<option value="all">All Executives</option>';
-            salesExecutives.forEach(exec => {
-                const opt = document.createElement('option');
-                opt.value = exec.name;
-                opt.innerText = exec.name;
-                execFilter.appendChild(opt);
-            });
-
-            updateOfficeOptions();
-            populateReportScope();
-            updateModalRegionOptions();
-            populateExecLoginDropdown();
-        }
-
-        function populateExecLoginDropdown() {
-            const dropdown = document.getElementById('login-exec-dropdown');
-            dropdown.innerHTML = '';
-            salesExecutives.forEach(exec => {
-                const opt = document.createElement('option');
-                opt.value = exec.name;
-                opt.innerText = exec.name;
-                dropdown.appendChild(opt);
-            });
-        }
-
-        function toggleLoginInputs() {
-            const selectedRole = document.getElementById('login-role-selector').value;
-            const execGroup = document.getElementById('exec-login-group');
-            const passLabel = document.getElementById('pass-label');
-
-            if (selectedRole === "Executive") {
-                execGroup.classList.remove('hidden');
-                passLabel.innerText = "Executive Password";
-            } else {
-                execGroup.classList.add('hidden');
-                passLabel.innerText = "Manager Password";
-            }
-        }
-
-        function authenticateUser() {
-            const selectedRole = document.getElementById('login-role-selector').value;
-            const enteredPass = document.getElementById('login-password-input').value;
-
-            if (selectedRole === "Manager") {
-                if (enteredPass === "admin123" || enteredPass === "1234") {
-                    authenticatedUserObj = { role: "Manager" };
-                    activeRole = "Manager";
-                    document.getElementById('display-active-role').innerText = "Manager";
-                    document.getElementById('login-screen').classList.add('hidden');
-                    initializeSelectors();
-                    renderTable();
-                    populateReportScope();
-                    addAuditLog("Administrator logged into the system session.");
-                } else {
-                    alert("Invalid manager password.");
-                }
-            } else {
-                const selectedExecName = document.getElementById('login-exec-dropdown').value;
-                const execProfile = salesExecutives.find(e => e.name === selectedExecName && e.pass === enteredPass);
-
-                if (execProfile) {
-                    authenticatedUserObj = { role: "Executive", ...execProfile };
-                    activeRole = "Executive";
-                    document.getElementById('display-active-role').innerText = `Executive: ${execProfile.name}`;
-                    document.getElementById('filter-executive').value = execProfile.name;
-                    document.getElementById('login-screen').classList.add('hidden');
-                    initializeSelectors();
-                    renderTable();
-                    
-                    const scopeSelect = document.getElementById('report-scope-office');
-                    scopeSelect.innerHTML = `<option value="${execProfile.name}">${execProfile.name}</option>`;
-                    addAuditLog(`Sales Executive logged in: ${execProfile.name}`);
-                } else {
-                    alert("Incorrect personal password for the selected executive profile.");
-                }
-            }
-            document.getElementById('login-password-input').value = '';
-        }
-
-        function logout() {
-            addAuditLog("Session logged out.");
-            authenticatedUserObj = null;
-            document.getElementById('login-password-input').value = '';
-            document.getElementById('login-screen').classList.remove('hidden');
-        }
-
-        function populateReportScope() {
-            const scopeSelect = document.getElementById('report-scope-office');
-            scopeSelect.innerHTML = '<option value="all">Enterprise System Total</option>';
-
-            Object.keys(regionOfficeMap).forEach(reg => {
-                const optGroup = document.createElement('optgroup');
-                optGroup.label = `${reg} Offices`;
-                regionOfficeMap[reg].forEach(office => {
-                    const opt = document.createElement('option');
-                    opt.value = office;
-                    opt.innerText = `${office} Office`;
-                    optGroup.appendChild(opt);
-                });
-                scopeSelect.appendChild(optGroup);
-            });
-
-            const execOptGroup = document.createElement('optgroup');
-            execOptGroup.label = "Sales Executives";
-            salesExecutives.forEach(exec => {
-                const opt = document.createElement('option');
-                opt.value = exec.name;
-                opt.innerText = exec.name;
-                execOptGroup.appendChild(opt);
-            });
-            scopeSelect.appendChild(execOptGroup);
-        }
-
-        function updateOfficeOptions() {
-            const regFilter = document.getElementById('filter-region').value;
-            const officeFilter = document.getElementById('filter-office');
-            
-            officeFilter.innerHTML = '<option value="all">All Offices</option>';
-            
-            if (regFilter !== 'all') {
-                (regionOfficeMap[regFilter] || []).forEach(office => {
-                    const opt = document.createElement('option');
-                    opt.value = office;
-                    opt.innerText = office;
-                    officeFilter.appendChild(opt);
-                });
-            } else {
-                Object.values(regionOfficeMap).flat().forEach(office => {
-                    const opt = document.createElement('option');
-                    opt.value = office;
-                    opt.innerText = office;
-                    officeFilter.appendChild(opt);
-                });
-            }
-        }
-
-        function updateModalRegionOptions() {
-            const modalRegion = document.getElementById('modal-region');
-            modalRegion.innerHTML = '';
-            Object.keys(regionOfficeMap).forEach(reg => {
-                const opt = document.createElement('option');
-                opt.value = reg;
-                opt.innerText = reg;
-                modalRegion.appendChild(opt);
-            });
-            updateModalOfficeOptions();
-        }
-
-        function updateModalOfficeOptions() {
-            const regSel = document.getElementById('modal-region').value;
-            const officeSel = document.getElementById('modal-office');
-            officeSelOptions(regSel, officeSel);
-            updateModalExecutiveOptions(regSel);
-        }
-
-        function officeSelOptions(regVal, element) {
-            element.innerHTML = '';
-            (regionOfficeMap[regVal] || []).forEach(office => {
-                const opt = document.createElement('option');
-                opt.value = office;
-                opt.innerText = office;
-                element.appendChild(opt);
-            });
-        }
-
-        function updateModalExecutiveOptions(regVal) {
-            const modalExec = document.getElementById('modal-executive');
-            modalExec.innerHTML = '';
-            salesExecutives.forEach(exec => {
-                if (exec.region === regVal) {
-                    const opt = document.createElement('option');
-                    opt.value = exec.name;
-                    opt.innerText = exec.name;
-                    modalExec.appendChild(opt);
-                }
-            });
-        }
-
-        function updateDashboardMetrics() {
-            const list = getFilteredEnquiries();
-            document.getElementById('total-enquiries').innerText = list.length;
-            
-            const converted = list.filter(e => e.status === 'Sale Converted').length;
-            document.getElementById('converted-sales').innerText = converted;
-
-            const rate = list.length ? (converted / list.length) * 100 : 0;
-            document.getElementById('conversion-rate').innerText = rate.toFixed(0) + '%';
-
-            const repeats = list.filter(e => e.isRepeat).length;
-            document.getElementById('repeat-customers').innerText = repeats;
-        }
-
-        function getFilteredEnquiries() {
-            const searchTerm = document.getElementById('search').value.toLowerCase();
-            const statusFilter = document.getElementById('filter-status').value;
-            const regionFilter = document.getElementById('filter-region').value;
-            const officeFilter = document.getElementById('filter-office').value;
-            const executiveFilter = document.getElementById('filter-executive').value;
-            const sectorFilter = document.getElementById('filter-market-sector').value;
-            const definitionFilter = document.getElementById('filter-market-definition').value;
-            const dateStart = document.getElementById('filter-date-start').value;
-            const dateEnd = document.getElementById('filter-date-end').value;
-
-            let filteredList = enquiries;
-            
-            if (activeRole === "Executive" && authenticatedUserObj) {
-                filteredList = filteredList.filter(item => item.executive === authenticatedUserObj.name);
-            }
-
-            return filteredList.filter(item => {
-                const matchesSearch = item.name.toLowerCase().includes(searchTerm) || 
-                                      item.contactNumber.includes(searchTerm) ||
-                                      item.email.toLowerCase().includes(searchTerm);
-                
-                let matchesStatus = false;
-                if (statusFilter === 'all') {
-                    matchesStatus = true;
-                } else if (statusFilter === 'Action Due') {
-                    matchesStatus = isActionDue(item);
-                } else {
-                    matchesStatus = item.status === statusFilter;
-                }
-
-                const matchesRegion = regionFilter === 'all' || item.region === regionFilter;
-                const matchesOffice = officeFilter === 'all' || item.office === officeFilter;
-                const matchesExec = executiveFilter === 'all' || item.executive === executiveFilter;
-                const matchesSector = sectorFilter === 'all' || item.marketSector === sectorFilter;
-                const matchesDefinition = definitionFilter === 'all' || item.marketDefinition === definitionFilter;
-
-                let matchesDate = true;
-                const itemStringDate = item.created_at.split('T')[0];
-                if (dateStart && dateEnd) {
-                    matchesDate = itemStringDate >= dateStart && itemStringDate <= dateEnd;
-                } else if (dateStart) {
-                    matchesDate = itemStringDate >= dateStart;
-                } else if (dateEnd) {
-                    matchesDate = itemStringDate <= dateEnd;
-                }
-
-                return matchesSearch && matchesStatus && matchesRegion && matchesOffice && matchesExec && matchesSector && matchesDefinition && matchesDate;
-            });
-        }
-
-        function isActionDue(item) {
-            if (!item.reminder) return false;
-            const now = new Date();
-            const actionDate = new Date(item.reminder);
-            return now >= actionDate;
+            const modalReg = document.getElementById('modal-region');
+            const options = Object.keys(regionOfficeMap).map(r => `<option value="${r}">${r}</option>`).join('');
+            regFilter.innerHTML = '<option value="all">All Regions</option>' + options;
+            modalReg.innerHTML = options;
         }
 
         function renderTable() {
             const tbody = document.getElementById('table-body');
-            tbody.innerHTML = '';
-            
-            const filteredList = getFilteredEnquiries();
-            updateDashboardMetrics();
+            const search = document.getElementById('search').value.toLowerCase();
+            const status = document.getElementById('filter-status').value;
 
-            if (filteredList.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-gray-400">No records found matching criteria.</td></tr>`;
-                return;
+            let filtered = enquiries;
+            if (currentUser && currentUser.role === 'Executive') {
+                filtered = filtered.filter(e => e.executive === currentUser.name);
             }
+            
+            filtered = filtered.filter(e => 
+                (e.name.toLowerCase().includes(search)) && 
+                (status === 'all' || e.status === status)
+            );
 
-            filteredList.forEach(item => {
-                let statusColor = 'bg-gray-100 text-gray-800';
-                if (item.status === 'Sale Converted') statusColor = 'bg-green-100 text-green-800';
-                if (item.status === 'Sale Declined') statusColor = 'bg-red-100 text-red-800';
-                if (item.status === 'Active') statusColor = 'bg-blue-100 text-blue-800';
-
-                const actionDue = isActionDue(item);
-                const row = document.createElement('tr');
-                
-                row.className = `hover:bg-gray-50 transition-all ${actionDue ? 'bg-amber-50/70 border-l-4 border-amber-500 font-medium' : ''}`;
-                
-                row.innerHTML = `
-                    <td class="px-6 py-4">
-                        <div class="font-bold text-gray-800">${item.name}</div>
-                        <div class="text-xs text-gray-400">${item.contactNumber}</div>
-                        <div class="text-xs text-gray-400">${item.email}</div>
-                    </td>
-                    <td class="px-6 py-4">
-                        <div class="text-xs text-gray-600">${new Date(item.created_at).toLocaleString()}</div>
-                        <div class="mt-1 text-2xs font-semibold text-gray-500">Exec: ${item.executive}</div>
-                        ${item.reminder ? `<div class="text-2xs mt-1 text-gray-700">Action: ${new Date(item.reminder).toLocaleString()}</div>` : ''}
-                    </td>
-                    <td class="px-6 py-4">
-                        <div class="text-xs text-gray-800 font-semibold">${item.office}</div>
-                        <div class="text-2xs text-gray-400">${item.region}</div>
-                    </td>
-                    <td class="px-6 py-4">
-                        <span class="text-xs bg-gray-50 border px-2 py-1 rounded text-gray-600 font-medium">${item.productCategory}</span>
-                    </td>
-                    <td class="px-6 py-4">
-                        <div class="text-xs text-gray-800 font-semibold">Sector: ${item.marketSector}</div>
-                        <div class="text-2xs text-gray-500">Def: ${item.marketDefinition}</div>
-                    </td>
-                    <td class="px-6 py-4">
-                        <span class="inline-block px-2.5 py-1 rounded-lg text-xs font-semibold ${statusColor}">${item.status}</span>
-                        ${actionDue ? '<span class="block text-amber-600 text-2xs mt-1 font-bold"><i class="fa-solid fa-triangle-exclamation"></i> Action Due!</span>' : ''}
-                        ${item.isRepeat ? '<span class="block text-purple-600 text-2xs mt-1 font-bold"><i class="fa-solid fa-rotate-left"></i> Repeat</span>' : ''}
-                    </td>
+            tbody.innerHTML = filtered.map(e => `
+                <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4 font-bold">${e.name}</td>
+                    <td class="px-6 py-4 text-xs">${e.date}<br><span class="text-blue-500">${e.executive}</span></td>
+                    <td class="px-6 py-4">${e.region}</td>
+                    <td class="px-6 py-4">${e.category}</td>
+                    <td class="px-6 py-4"><span class="px-2 py-1 bg-blue-100 text-blue-700 rounded text-xs">${e.status}</span></td>
                     <td class="px-6 py-4 text-right">
-                        <button onclick="openModal(${item.id})" class="text-blue-500 hover:text-blue-700 mr-3"><i class="fa-solid fa-pen"></i></button>
-                        <button onclick="deleteEnquiry(${item.id})" class="text-red-500 hover:text-red-700"><i class="fa-solid fa-trash"></i></button>
+                        <button onclick="deleteEnquiry(${e.id})" class="text-red-400"><i class="fa-solid fa-trash"></i></button>
                     </td>
-                `;
-                tbody.appendChild(row);
-            });
+                </tr>
+            `).join('');
+
+            updateKPIs(filtered);
         }
 
-        function openModal(id = null) {
+        function updateKPIs(data) {
+            document.getElementById('total-enquiries').innerText = data.length;
+            const conv = data.filter(e => e.status === 'Sale Converted').length;
+            document.getElementById('converted-sales').innerText = conv;
+            document.getElementById('conversion-rate').innerText = data.length ? ((conv / data.length) * 100).toFixed(0) + '%' : '0%';
+        }
+
+        function openModal() {
             document.getElementById('enquiry-modal').classList.remove('hidden');
             document.getElementById('enquiry-modal').classList.add('flex');
-            
-            if (id) {
-                const item = enquiries.find(e => e.id === id);
-                document.getElementById('modal-title').innerText = 'Edit Record';
-                document.getElementById('enquiry-id').value = item.id;
-                document.getElementById('cname').value = item.name;
-                document.getElementById('phone').value = item.contactNumber;
-                document.getElementById('email').value = item.email;
-                
-                document.getElementById('modal-region').value = item.region;
-                updateModalOfficeOptions();
-                document.getElementById('modal-office').value = item.office;
-                document.getElementById('modal-executive').value = item.executive;
-                
-                document.getElementById('product-category').value = item.productCategory;
-                document.getElementById('modal-market-sector').value = item.marketSector;
-                document.getElementById('modal-market-definition').value = item.marketDefinition;
-                document.getElementById('details').value = item.details;
-                document.getElementById('status').value = item.status;
-                document.getElementById('progress-notes').value = item.notes;
-                document.getElementById('reminder-time').value = item.reminder;
-                document.getElementById('is-repeat').checked = item.isRepeat;
-            } else {
-                document.getElementById('modal-title').innerText = 'Create Enquiry';
-                document.getElementById('enquiry-form').reset();
-                document.getElementById('enquiry-id').value = '';
-                
-                if (activeRole === "Executive" && authenticatedUserObj) {
-                    document.getElementById('modal-region').value = authenticatedUserObj.region;
-                    updateModalOfficeOptions();
-                    document.getElementById('modal-office').value = authenticatedUserObj.office;
-                    document.getElementById('modal-executive').value = authenticatedUserObj.name;
-                } else {
-                    updateModalRegionOptions();
-                }
-            }
         }
 
         function closeModal() {
             document.getElementById('enquiry-modal').classList.add('hidden');
-            document.getElementById('enquiry-modal').classList.remove('flex');
         }
 
         function saveEnquiry(e) {
             e.preventDefault();
-            const id = document.getElementById('enquiry-id').value;
-
-            const enquiryObj = {
-                id: id ? parseInt(id) : Date.now(),
+            const newEntry = {
+                id: Date.now(),
                 name: document.getElementById('cname').value,
-                contactNumber: document.getElementById('phone').value,
+                phone: document.getElementById('phone').value,
                 email: document.getElementById('email').value,
                 region: document.getElementById('modal-region').value,
-                office: document.getElementById('modal-office').value,
-                executive: document.getElementById('modal-executive').value,
-                productCategory: document.getElementById('product-category').value,
-                marketSector: document.getElementById('modal-market-sector').value,
-                marketDefinition: document.getElementById('modal-market-definition').value,
+                category: document.getElementById('product-category').value,
                 details: document.getElementById('details').value,
                 status: document.getElementById('status').value,
-                notes: document.getElementById('progress-notes').value,
-                reminder: document.getElementById('reminder-time').value,
-                isRepeat: document.getElementById('is-repeat').checked,
-                created_at: id ? enquiries.find(el => el.id === parseInt(id)).created_at : new Date().toISOString()
+                executive: currentUser.name,
+                date: new Date().toLocaleDateString()
             };
-
-            if (id) {
-                enquiries = enquiries.map(el => el.id === parseInt(id) ? enquiryObj : el);
-                addAuditLog(`Updated enquiry record for ${enquiryObj.name}`);
-            } else {
-                enquiries.push(enquiryObj);
-                addAuditLog(`Created new enquiry for ${enquiryObj.name}`);
-            }
-
-            saveToStorage();
+            enquiries.push(newEntry);
+            logAction(`Created enquiry for ${newEntry.name}`);
+            save();
             renderTable();
             closeModal();
+            document.getElementById('enquiry-form').reset();
         }
 
         function deleteEnquiry(id) {
-            if (confirm('Are you sure you want to delete this record?')) {
-                const item = enquiries.find(el => el.id === id);
-                if (item) {
-                    addAuditLog(`Deleted enquiry record for ${item.name}`);
-                }
-                enquiries = enquiries.filter(el => el.id !== id);
-                saveToStorage();
+            if(confirm("Delete record?")) {
+                enquiries = enquiries.filter(e => e.id !== id);
+                logAction(`Deleted record ID: ${id}`);
+                save();
                 renderTable();
             }
         }
 
-        // Admin Security Methods
-        function openAdminModal() {
-            document.getElementById('admin-modal').classList.remove('hidden');
-            document.getElementById('admin-modal').classList.add('flex');
-        }
-
-        function closeAdminModal() {
-            document.getElementById('admin-modal').classList.add('hidden');
-            document.getElementById('admin-modal').classList.remove('flex');
-            document.getElementById('admin-login-area').classList.remove('hidden');
-            document.getElementById('admin-dashboard-area').classList.add('hidden');
-        }
-
-        function verifyAdminPass() {
-            const pass = document.getElementById('admin-password').value;
-            if (pass === "admin123" || pass === "1234") {
-                document.getElementById('admin-login-area').classList.add('hidden');
-                document.getElementById('admin-dashboard-area').classList.remove('hidden');
-                renderAdminRegions();
-                renderAdminExecCredentials();
-                updateAdminRegionAssignOptions();
-            } else {
-                alert("Incorrect manager password.");
-            }
-        }
-
-        function updateAdminRegionAssignOptions() {
-            const regAssign = document.getElementById('exec-region-assign');
-            regAssign.innerHTML = '<option value="">Select Region</option>';
-            Object.keys(regionOfficeMap).forEach(reg => {
-                const opt = document.createElement('option');
-                opt.value = reg;
-                opt.innerText = reg;
-                regAssign.appendChild(opt);
-            });
-            document.getElementById('exec-office-assign').innerHTML = '<option value="">Select Office</option>';
-        }
-
-        function updateAdminOfficeModalOptions() {
-            const regSelect = document.getElementById('exec-region-assign').value;
-            const officeSelect = document.getElementById('exec-office-assign');
-            officeSelect.innerHTML = '<option value="">Select Office</option>';
-            (regionOfficeMap[regSelect] || []).forEach(office => {
-                const opt = document.createElement('option');
-                opt.value = office;
-                opt.innerText = office;
-                officeSelect.appendChild(opt);
-            });
-        }
+        function openAdminModal() { document.getElementById('admin-modal').classList.remove('hidden'); document.getElementById('admin-modal').classList.add('flex'); }
+        function closeAdminModal() { document.getElementById('admin-modal').classList.add('hidden'); }
 
         function addRegionAndOffice() {
-            const regionName = document.getElementById('new-region-name').value.trim();
-            const officeName = document.getElementById('new-office-name').value.trim();
-
-            if (!regionName || !officeName) {
-                alert("Provide both a region and an office branch name.");
-                return;
-            }
-
-            if (!regionOfficeMap[regionName]) {
-                regionOfficeMap[regionName] = [];
-            }
-            if (!regionOfficeMap[regionName].includes(officeName)) {
-                regionOfficeMap[regionName].push(officeName);
-            }
-
-            initializeSelectors();
-            updateModalRegionOptions();
-            renderAdminRegions();
-            updateAdminRegionAssignOptions();
-            
-            addAuditLog(`Added Region: ${regionName}, Office: ${officeName}`);
-            saveToStorage();
-
-            document.getElementById('new-region-name').value = '';
-            document.getElementById('new-office-name').value = '';
-            alert("New region & office initialized successfully.");
-        }
-
-        function removeRegion(region) {
-            if (confirm(`Are you sure you want to delete the region ${region} and all its offices?`)) {
-                delete regionOfficeMap[region];
-                enquiries = enquiries.filter(item => item.region !== region);
-                salesExecutives = salesExecutives.filter(e => e.region !== region);
-
+            const r = document.getElementById('new-region-name').value;
+            const o = document.getElementById('new-office-name').value;
+            if(r && o) {
+                if(!regionOfficeMap[r]) regionOfficeMap[r] = [];
+                regionOfficeMap[r].push(o);
+                save();
                 initializeSelectors();
-                renderAdminRegions();
-                renderAdminExecCredentials();
-                renderTable();
-                
-                addAuditLog(`Removed Region Profile: ${region}`);
-                saveToStorage();
-                alert("Region removed.");
+                logAction(`Added branch ${o} in ${r}`);
+                alert("Location added");
             }
-        }
-
-        function removeOffice(region, officeName) {
-            if (confirm(`Are you sure you want to delete the office ${officeName}?`)) {
-                regionOfficeMap[region] = regionOfficeMap[region].filter(off => off !== officeName);
-                if (regionOfficeMap[region].length === 0) {
-                    delete regionOfficeMap[region];
-                }
-
-                enquiries = enquiries.filter(item => item.office !== officeName);
-                salesExecutives = salesExecutives.filter(e => e.office !== officeName);
-
-                initializeSelectors();
-                renderAdminRegions();
-                renderAdminExecCredentials();
-                renderTable();
-                
-                addAuditLog(`Removed Branch Office: ${officeName}`);
-                saveToStorage();
-                alert("Office removed.");
-            }
-        }
-
-        function addExecutiveProfile() {
-            const name = document.getElementById('new-exec-name').value.trim();
-            const pass = document.getElementById('new-exec-pass').value.trim();
-            const region = document.getElementById('exec-region-assign').value;
-            const office = document.getElementById('exec-office-assign').value;
-
-            if (!name || !pass || !region || !office) {
-                alert("Please ensure all fields for the new profile are complete.");
-                return;
-            }
-
-            salesExecutives.push({ name, pass, region, office });
-            initializeSelectors();
-            renderAdminExecCredentials();
-            
-            addAuditLog(`Created Executive Profile for: ${name}`);
-            saveToStorage();
-            
-            document.getElementById('new-exec-name').value = '';
-            document.getElementById('new-exec-pass').value = '';
-            alert(`Executive profile for ${name} has been configured.`);
-        }
-
-        function removeExecutive(index) {
-            const execObj = salesExecutives[index];
-            if (confirm(`Are you sure you want to remove sales executive ${execObj.name}?`)) {
-                salesExecutives.splice(index, 1);
-                enquiries = enquiries.filter(item => item.executive !== execObj.name);
-
-                initializeSelectors();
-                renderAdminExecCredentials();
-                renderTable();
-                
-                addAuditLog(`Removed Executive Profile for: ${execObj.name}`);
-                saveToStorage();
-            }
-        }
-
-        function renderAdminRegions() {
-            const container = document.getElementById('admin-region-list');
-            container.innerHTML = "";
-
-            Object.keys(regionOfficeMap).forEach(reg => {
-                const regWrap = document.createElement('div');
-                regWrap.className = "p-2 border border-gray-100 rounded-lg bg-white mb-2 flex justify-between items-center";
-                regWrap.innerHTML = `
-                    <span class="font-bold">${reg}</span>
-                    <button onclick="removeRegion('${reg}')" class="text-red-500 hover:text-red-700 text-xs font-semibold"><i class="fa-solid fa-trash"></i> Delete</button>
-                `;
-                
-                const officeList = document.createElement('div');
-                officeList.className = "pl-4 mt-1 space-y-1";
-                
-                regionOfficeMap[reg].forEach(off => {
-                    const offItem = document.createElement('div');
-                    offItem.className = "flex justify-between items-center text-2xs text-gray-600 py-0.5";
-                    offItem.innerHTML = `
-                        <span>${off}</span>
-                        <button onclick="removeOffice('${reg}', '${off}')" class="text-red-400 hover:text-red-600"><i class="fa-solid fa-times"></i></button>
-                    `;
-                    officeList.appendChild(offItem);
-                });
-
-                regWrap.appendChild(officeList);
-                container.appendChild(regWrap);
-            });
-        }
-
-        function renderAdminExecCredentials() {
-            const container = document.getElementById('admin-exec-list');
-            container.innerHTML = "";
-            
-            salesExecutives.forEach((exec, index) => {
-                const row = document.createElement('div');
-                row.className = "flex flex-col md:flex-row justify-between items-center gap-2 bg-white p-3 rounded-xl border border-gray-100";
-                row.innerHTML = `
-                    <div class="text-xs">
-                        <span class="font-bold text-gray-700">${exec.name}</span>
-                        <span class="text-gray-400 block">Office: ${exec.office} (${exec.region})</span>
-                        <span class="text-gray-400 block">Password: ${exec.pass}</span>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <button onclick="openEditExecModal(${index})" class="bg-blue-600 hover:bg-blue-700 text-white text-2xs px-3 py-1.5 rounded-lg shadow">Update</button>
-                        <button onclick="removeExecutive(${index})" class="bg-red-500 hover:bg-red-600 text-white text-2xs px-3 py-1.5 rounded-lg shadow"><i class="fa-solid fa-trash"></i></button>
-                    </div>
-                `;
-                container.appendChild(row);
-            });
-        }
-
-        function openEditExecModal(index) {
-            const exec = salesExecutives[index];
-            document.getElementById('edit-exec-index').value = index;
-            document.getElementById('edit-exec-name').value = exec.name;
-            document.getElementById('edit-exec-pass').value = exec.pass;
-
-            const editRegion = document.getElementById('edit-exec-region');
-            editRegion.innerHTML = '';
-            Object.keys(regionOfficeMap).forEach(reg => {
-                const opt = document.createElement('option');
-                opt.value = reg;
-                opt.innerText = reg;
-                editRegion.appendChild(opt);
-            });
-            editRegion.value = exec.region;
-
-            updateEditExecOfficeOptions();
-            document.getElementById('edit-exec-office').value = exec.office;
-
-            document.getElementById('edit-exec-modal').classList.remove('hidden');
-            document.getElementById('edit-exec-modal').classList.add('flex');
-        }
-
-        function closeEditExecModal() {
-            document.getElementById('edit-exec-modal').classList.add('hidden');
-            document.getElementById('edit-exec-modal').classList.remove('flex');
-        }
-
-        function updateEditExecOfficeOptions() {
-            const selectedRegion = document.getElementById('edit-exec-region').value;
-            const officeSelect = document.getElementById('edit-exec-office');
-            officeSelect.innerHTML = '';
-            (regionOfficeMap[selectedRegion] || []).forEach(off => {
-                const opt = document.createElement('option');
-                opt.value = off;
-                opt.innerText = off;
-                officeSelect.appendChild(opt);
-            });
-        }
-
-        function saveExecutiveUpdate(e) {
-            e.preventDefault();
-            const index = parseInt(document.getElementById('edit-exec-index').value);
-
-            const oldName = salesExecutives[index].name;
-            const newName = document.getElementById('edit-exec-name').value.trim();
-            const newPass = document.getElementById('edit-exec-pass').value.trim();
-            const newRegion = document.getElementById('edit-exec-region').value;
-            const newOffice = document.getElementById('edit-exec-office').value;
-
-            enquiries.forEach(item => {
-                if (item.executive === oldName) {
-                    item.executive = newName;
-                    item.region = newRegion;
-                    item.office = newOffice;
-                }
-            });
-
-            salesExecutives[index] = { name: newName, pass: newPass, region: newRegion, office: newOffice };
-            
-            addAuditLog(`Updated Executive Profile for: ${newName}`);
-            saveToStorage();
-
-            initializeSelectors();
-            renderAdminExecCredentials();
-            renderTable();
-            closeEditExecModal();
-            alert("Sales executive profile updated successfully.");
-        }
-
-        function generateReport() {
-            const startInput = document.getElementById('report-start').value;
-            const endInput = document.getElementById('report-end').value;
-            const scope = document.getElementById('report-scope-office').value;
-
-            if (activeRole === "Executive" && authenticatedUserObj) {
-                if (scope !== authenticatedUserObj.name) {
-                    alert("Security Lock: You are only authorized to generate reports on your own profile.");
-                    return;
-                }
-            }
-
-            let dataSet = enquiries;
-
-            dataSet = dataSet.filter(item => {
-                const itemDateString = item.created_at.split('T')[0];
-                return itemDateString >= startInput && itemDateString <= endInput;
-            });
-
-            if (scope !== 'all') {
-                dataSet = dataSet.filter(item => 
-                    item.office === scope || item.region === scope || item.executive === scope
-                );
-            }
-
-            const total = dataSet.length;
-            const converted = dataSet.filter(e => e.status === 'Sale Converted').length;
-            const rate = total > 0 ? ((converted / total) * 100).toFixed(0) : 0;
-            const repeatCustomers = dataSet.filter(e => e.isRepeat).length;
-            const convertedList = dataSet.filter(e => e.status === 'Sale Converted');
-
-            const displayBlock = document.getElementById('report-results');
-            displayBlock.classList.remove('hidden');
-
-            displayBlock.innerHTML = `
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div>
-                        <h4 class="font-bold text-gray-800 border-b pb-2 mb-3">Performance Analytics Core</h4>
-                        <p class="text-xs text-gray-500 mb-1">Total Dataset Enquiries: <span class="text-gray-800 font-bold">${total}</span></p>
-                        <p class="text-xs text-gray-500 mb-1">Conversion Rate: <span class="text-blue-600 font-bold">${rate}%</span></p>
-                        <p class="text-xs text-gray-500">Repeat Customers: <span class="text-purple-600 font-bold">${repeatCustomers}</span></p>
-                    </div>
-
-                    <div>
-                        <h4 class="font-bold text-gray-800 border-b pb-2 mb-3">Executive Summary List</h4>
-                        <ul class="space-y-2 text-2xs text-gray-600 max-h-48 overflow-y-auto">
-                            ${convertedList.length > 0 ? convertedList.map(i => `
-                                <li class="p-2 bg-green-50/60 rounded-lg border border-green-100 flex justify-between">
-                                    <div><strong>${i.name}</strong> - ${i.office} (${i.executive})</div>
-                                </li>
-                            `).join('') : '<li class="text-gray-400">No conversions during the period.</li>'}
-                        </ul>
-                    </div>
-                </div>
-            `;
-            addAuditLog("Generated analytical operations report.");
-        }
-
-        function exportToCsv() {
-            let dataSet = getFilteredEnquiries();
-            if (dataSet.length === 0) {
-                alert('No data matches the selected filter configuration to export.');
-                return;
-            }
-
-            let csvRows = [];
-            const headers = ['ID', 'Customer Name', 'Contact Number', 'Email', 'Region', 'Office', 'Executive', 'Category', 'Market Sector', 'Market Definition', 'Status', 'Notes', 'Created At'];
-            csvRows.push(headers.join(','));
-
-            dataSet.forEach(item => {
-                const values = [
-                    item.id,
-                    `"${item.name.replace(/"/g, '""')}"`,
-                    item.contactNumber,
-                    item.email,
-                    item.region,
-                    item.office,
-                    item.executive,
-                    item.productCategory,
-                    item.marketSector,
-                    item.marketDefinition,
-                    item.status,
-                    `"${(item.notes || "").replace(/"/g, '""')}"`,
-                    item.created_at
-                ];
-                csvRows.push(values.join(','));
-            });
-
-            const blob = new Blob([csvRows.join('\n')], { type: 'text/csv' });
-            const url = window.URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.setAttribute('hidden', '');
-            a.setAttribute('href', url);
-            a.setAttribute('download', `Enterprise-Sales-Report-${new Date().toISOString().slice(0, 10)}.csv`);
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            addAuditLog("Exported operations report to CSV.");
         }
     </script>
 </body>
 </html>
-```
